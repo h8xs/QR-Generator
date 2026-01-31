@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AKAI.HUB | QR Code Generator</title>
+<link rel="icon" type="image/png" href="qrcode.png">
+<style>
+body {
+  background: #0b0b0b;
+  color: #00ffcc;
+  font-family: monospace;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+.container { width: 440px; text-align: center; }
+pre { white-space: pre; margin-bottom: 20px; }
+input { width: 100%; padding: 12px; background: #111; border: 1px solid #00ffaa; color: #00ffaa; font-family: monospace; box-sizing: border-box; }
+button { width: 100%; padding: 12px; background: #00ffaa; border: 1px solid #00ffaa; cursor: pointer; font-family: monospace; margin-top: 10px; }
+button:hover { background: #00cc88; }
+.progress { width:100%; height:6px; background:#111; border:1px solid #00ffaa; margin-top:12px; display:none; }
+.bar { height:100%; width:0%; background:#00ffaa; transition: width 0.1s linear; }
+.percent { margin-top:4px; font-size:12px; color:#00ffaa; }
+.status { margin-top:4px; font-size:12px; color:#aaa; }
+#ascii { animation: flicker 1.8s infinite; }
+@keyframes flicker { 0%,100% { opacity:1 } 50% { opacity:0.85 } }
+.scanline { position: fixed; inset:0; pointer-events:none; background: linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px); background-size:100% 3px; mix-blend-mode: overlay; }
+img#qrcode { margin: 20px auto 0; border:2px solid #00ffaa; display:none; max-width:100%; }
+</style>
+</head>
+<body>
+<div class="container">
+<pre id="ascii">
+           _  __          _____   _    _ _    _ ____  
+     /\   | |/ /    /\   |_   _| | |  | | |  | |  _ \ 
+    /  \  | ' /    /  \    | |   | |__| | |  | | |_) |
+   / /\ \ |  <    / /\ \   | |   |  __  | |  | |  _ < 
+  / ____ \| . \  / ____ \ _| |_ _| |  | | |__| | |_) |
+ /_/    \_\_|\_\/_/    \_\_____(_)_|  |_|\____/|____/ 
+</pre>
+
+<input id="text" placeholder="Enter text or URL">
+<button onclick="generateQR()">Generate QR</button>
+<div class="progress" id="progress"><div class="bar" id="bar"></div></div>
+<div class="percent" id="percent"></div>
+<div class="status" id="status">Idle</div>
+<img id="qrcode" src="" alt="QR Code">
+</div>
+<div class="scanline"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<script>
+// ASCII animation
+const ascii=document.getElementById('ascii');
+const full=ascii.textContent;
+ascii.textContent='';
+let i=0;
+const typer=setInterval(()=>{
+  ascii.textContent+=full[i++]||'';
+  if(i>=full.length) clearInterval(typer);
+},6);
+
+function generateQR() {
+  const input = document.getElementById('text').value;
+  const status = document.getElementById('status');
+  const progress = document.getElementById('progress');
+  const bar = document.getElementById('bar');
+  const percent = document.getElementById('percent');
+  const qr = document.getElementById('qrcode');
+
+  if (!input) { status.textContent = 'Enter text first.'; return; }
+
+  progress.style.display = 'block';
+  bar.style.width = '0%';
+  percent.textContent = '0%';
+  qr.style.display = 'none';
+  status.textContent = 'Generating QR…';
+
+  let p = 0;
+  const loader = setInterval(() => {
+    p += Math.random() * 10;
+    if (p >= 100) {
+      p = 100;
+      clearInterval(loader);
+
+      // Generate QR code directly to <img>
+      QRCode.toDataURL(input, { width: 300, color: { dark: '#00ffcc', light: '#0b0b0b' } }, function(err, url) {
+        if (err) { status.textContent = 'Error generating QR'; return; }
+        qr.src = url;
+        qr.style.display = 'block';
+        status.textContent = 'QR Code generated';
+        progress.style.display = 'none';
+        percent.textContent = '';
+      });
+    }
+    bar.style.width = p + '%';
+    percent.textContent = Math.floor(p) + '%';
+  }, 80);
+}
+</script>
+</body>
+</html>
